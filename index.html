@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>생산기술 엔지니어 포트폴리오 [조동근]</title>
+  
+  <!-- React 18 UMD Production CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel Standalone for JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+    :root {
+      --font-primary: 'Outfit', 'Noto Sans KR', sans-serif;
+      
+      /* Bright Ocean Theme Palette */
+      --bg-dark: #f0f7ff; /* Soft pastel sky/ocean white-blue base */
+      --bg-card: rgba(255, 255, 255, 0.75); /* Highly transparent pastel white glass */
+      --bg-card-hover: rgba(255, 255, 255, 0.95);
+      
+      --primary: #0284c7; /* Cool sea blue */
+      --primary-glow: rgba(2, 132, 199, 0.15);
+      --accent: #0d9488; /* Fresh wave teal */
+      --accent-glow: rgba(13, 148, 136, 0.1);
+      
+      --text-main: #0f172a; /* Deep deep sea navy (highly readable) */
+      --text-muted: #475569; /* Soft sand gray */
+      --border: rgba(2, 132, 199, 0.12); /* Subtle blue wave border */
+      --border-focus: rgba(2, 132, 199, 0.4);
+      
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-primary);
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Ocean Wave/Bubble Gradients decoration */
+    body::before {
+      content: '';
+      position: absolute;
+      top: -10%;
+      left: -10%;
+      width: 60%;
+      height: 60%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.12) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      bottom: 5%;
+      right: -10%;
+      width: 50%;
+      height: 60%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(20, 184, 166, 0.08) 0%, transparent 70%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Scroll progress bar - Deep Sea to Coral gradient */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      z-index: 1000;
+      transition: width 0.1s ease;
+    }
+
+    /* Custom Scrollbar - Soft Sand/Sea Blue style */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(2, 132, 199, 0.2);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary);
+    }
+
+    /* Glassmorphism Common Class with delicate ocean shadows */
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -10px rgba(2, 132, 199, 0.06), 0 1px 1px rgba(255, 255, 255, 0.5) inset;
+      transition: var(--transition);
+    }
+
+    .glass-panel:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(2, 132, 199, 0.25);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px -15px rgba(2, 132, 199, 0.12), 0 1px 1px rgba(255, 255, 255, 0.8) inset;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // ==========================================
+    // 1. Lucide-equivalent Inline SVG Components
+    // ==========================================
+    const ArrowRight = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M5 12h14" />
+        <path d="m12 5 7 7-7 7" />
+      </svg>
+    );
+
+    const Award = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <circle cx="12" cy="8" r="7" />
+        <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+      </svg>
+    );
+
+    const BookOpen = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+      </svg>
+    );
+
+    const Briefcase = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        <rect width="20" height="14" x="2" y="6" rx="2" />
+      </svg>
+    );
+
+    const CheckCircle = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+        <path d="m22 4-10 11-5-5" />
+      </svg>
+    );
+
+    const ChevronDown = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    );
+
+    const CornerDownRight = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <polyline points="15 10 20 15 15 20" />
+        <path d="M4 4v7a4 4 0 0 0 4 4h12" />
+      </svg>
+    );
+
+    const Globe = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </svg>
+    );
+
+    const GraduationCap = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+        <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" />
+      </svg>
+    );
+
+    const HelpCircle = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <circle cx="12" cy="12" r="10" />
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+        <line x1="12" x2="12.01" y1="17" y2="17" />
+      </svg>
+    );
+
+    const Mail = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <rect width="20" height="16" x="2" y="4" rx="2" />
+        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+      </svg>
+    );
+
+    const MapPin = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </svg>
+    );
+
+    const MessageSquare = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    );
+
+    const Phone = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+      </svg>
+    );
+
+    const Settings = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    );
+
+    const ShieldAlert = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <line x1="12" x2="12" y1="8" y2="12" />
+        <line x1="12" x2="12.01" y1="16" y2="16" />
+      </svg>
+    );
+
+    const TrendingUp = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+        <polyline points="16 7 22 7 22 13" />
+      </svg>
+    );
+
+    const User = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+    );
+
+    const Users = ({ size = 24, style, ...props }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style} {...props}>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    );
+
+    // ==========================================
+    // 2. Main App Component
+    // ==========================================
+    function App() {
+      const [scrollProgress, setScrollProgress] = useState(0);
+      const [activeTab, setActiveTab] = useState('all');
+      const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+      const [submitted, setSubmitted] = useState(false);
+      const [openFaq, setOpenFaq] = useState(null);
+
+      useEffect(() => {
+        const handleScroll = () => {
+          const totalScroll = document.documentElement.scrollHeight - window.innerHeight;
+          if (totalScroll > 0) {
+            setScrollProgress((window.pageYOffset / totalScroll) * 100);
+          }
+        };
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+      }, []);
+
+      const handleContactSubmit = (e) => {
+        e.preventDefault();
+        if (formData.name && formData.email && formData.message) {
+          setSubmitted(true);
+          setTimeout(() => {
+            setSubmitted(false);
+            setFormData({ name: '', email: '', message: '' });
+          }, 3000);
+        }
+      };
+
+      const projects = [
+        {
+          id: 'opt',
+          category: 'process',
+          title: '하수도 기반 시설 강화 프로젝트 (인턴)',
+          role: '공정 데이터 검토 및 2인 크로스 체킹 체계 도입',
+          period: '건설회사 상하수도부 인턴십',
+          highlight: '작업 소요 시간 50% 단축 (1개월 → 2주)',
+          metrics: [
+            { label: '데이터 검토 제원', value: '2,000+ 건' },
+            { label: '데이터 누락률 차단', value: '10%' },
+            { label: '검토 리드타임', value: '50% 단축' }
+          ],
+          desc: '태풍 시 침수 방지를 위한 2,000여 건의 하수관로 제원 타당성 조사 결과를 검토하는 업무였습니다. 규격의 다양함으로 누락/중복 리스크가 컸으나, 유사 사업 실패 사례를 분석하여 데이터 누락의 주요 원인이 소통의 부재와 우선순위 혼선임을 포착했습니다.',
+          solution: [
+            '2인 크로스 체킹 프로세스 설계: 상호 교차 검증을 통해 오입력 원천 차단',
+            '도면 내 주요 하수관 제원 색상화: 육안 판독성 극대화 및 고위험 침수 구역 선제 파악',
+            '핵심 절차 팀 전사 공유: 업무 메일 및 구두 회의로 효율적 표준 가이드라인 정립'
+          ],
+          result: '기존 1개월이 소요되던 작업을 단 2주 만에 누락 없이 마쳤으며, 발주처로부터 "이전보다 정밀성과 투명도가 대폭 높아졌다"는 압도적 신뢰를 받았습니다.'
+        },
+        {
+          id: 'risk',
+          category: 'standard',
+          title: '베트남 법인 Switch BL 관리 리스크 제거',
+          role: '고객 관리 담당 (CS)',
+          period: '베트남 하노이 법인',
+          highlight: '동일 보안 사고 및 휴먼 에러 재발률 0% 달성',
+          metrics: [
+            { label: '재발률', value: '0%' },
+            { label: '클레임 감소율', value: '100%' },
+            { label: '업무 대응량', value: '효율적 감소' }
+          ],
+          desc: '삼국간 Switch BL 수출 거래 진행 시, 핵심 무역 서류의 보안상 수입자가 실화주의 정보를 파악할 수 있는 위험을 인지했습니다. 이는 바이어와의 깊은 신뢰 파탄으로 이어질 수 있는 고위험 요소였습니다.',
+          solution: [
+            '근본 원인 분석: 메일 전달 및 서류 승인 단계에서의 의사소통 누락 확인',
+            '메일 템플릿 표준화: 마지막 단계에 필수 주석란(Caution Node)을 추가하여 주의 환기',
+            '상시 긴급 에스컬레이션 체계 마련: 모호한 이슈 발생 시 즉시 리포팅 및 대응 프로토콜 정립'
+          ],
+          result: '프로세스 표준화 이후 해당 이슈와 관련된 화주 클레임은 단 한 건도 발생하지 않았으며(재발률 0%), 현지 직원들이 안전하게 실수를 방지할 수 있는 가이드라인으로 안착했습니다.'
+        },
+        {
+          id: 'logistics',
+          category: 'process',
+          title: '베트남 하노이 포워딩 운송 최적화 및 원가 절감',
+          role: '포워딩 물류 조율 & 분석 담당',
+          period: '하노이 법인 포워딩사',
+          highlight: '운송 추적 시스템 도입을 통한 생산 차질 사전 예방',
+          metrics: [
+            { label: '운송 상태 추적', value: '실시간 (Daily)' },
+            { label: '자재 수급 차질', value: 'Zero (0건)' },
+            { label: '원가 관리 기여', value: '관세/부가세 환급 분석' }
+          ],
+          desc: '고객사의 안정적인 납기 준수와 원활한 생산라인 가동을 위해 공급망 상에서 일어날 수 있는 리스크를 실시간으로 제어하고 원가를 관리했습니다.',
+          solution: [
+            '운송 다변화 분석: 항공 및 해상 루트의 비용/납기를 실시간 데이터 비교 분석하여 최적 믹스 제안',
+            'Daily 트래킹 시스템 구축: 긴급 수송 화물의 당일 위치를 추적하여 라인 다운 리스크를 사전 차단',
+            '원가 최적화 지원: 베트남 현지 공문 분석을 바탕으로 관세·부가세 환급 절차를 고객사에 안내하여 원가 절감에 직접 기여'
+          ],
+          result: '물류 지연으로 인한 고객사의 생산 라인 가동 중단(Line-Down) 사고를 철저히 예방했으며, 단순 이송을 넘어 수치 기반의 비용 관리자로서 거듭났습니다.'
+        },
+        {
+          id: 'coordination',
+          category: 'coordination',
+          title: '으뜸병사 선발 및 부대 소통 행사 조율',
+          role: '으뜸병사 (전체 병사 대표)',
+          period: '군 복무 시절',
+          highlight: '유관 부서 설득을 통해 행사 참여율 50% 향상',
+          metrics: [
+            { label: '기존 참가자', value: '20명' },
+            { label: '조율 후 참가자', value: '30명' },
+            { label: '참여도 향상', value: '50% 상승' }
+          ],
+          desc: '신병 부모 초청 행사의 저조한 부대 참여 문제를 주도적으로 해결하고자 했습니다. 조사 결과 부서별 고참 휴가로 신병들의 고정 근무 투입이 불가피해 참여율이 떨어진 상황이었습니다.',
+          solution: [
+            '직접 조율 회의 주최: 각 부서 부서장을 직접 찾아가 상황 설명 및 협조 요청',
+            '근무 로테이션 최적화: 행사 시간 동안 신병들이 최소 인원 배치에서 제외될 수 있는 유연한 로테이션 방안 마련'
+          ],
+          result: '소통과 공감 중심의 조율 능력을 발휘해 참여 인원을 50% 증가시켰으며, 부대 내 부서 간 협업 분위기를 한층 끌어올려 성공적으로 행사를 마무리했습니다.'
+        }
+      ];
+
+      const filteredProjects = activeTab === 'all' 
+        ? projects 
+        : projects.filter(p => p.category === activeTab);
+
+      return (
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+          {/* Scroll Progress Bar */}
+          <div className="progress-bar" style={{ width: `${scrollProgress}%` }} />
+
+          {/* Header */}
+          <header style={styles.header}>
+            <div className="container" style={styles.headerContainer}>
+              <div style={styles.logo}>
+                <Settings style={{ color: 'var(--primary)', animation: 'spin 8s linear infinite' }} size={24} />
+                <span style={styles.logoText}>포트폴리오[조동근]</span>
+              </div>
+              <nav style={styles.nav}>
+                <a href="#about" style={styles.navLink}>소개</a>
+                <a href="#strengths" style={styles.navLink}>핵심역량</a>
+                <a href="#experience" style={styles.navLink}>경험성과</a>
+                <a href="#story" style={styles.navLink}>스토리</a>
+                <a href="#career" style={styles.navLink}>이력</a>
+                <a href="#contact" style={styles.navButton}>연락하기</a>
+              </nav>
+            </div>
+          </header>
+
+          {/* Hero Section */}
+          <section id="hero" style={styles.heroSection}>
+            <div className="container" style={styles.heroContent}>
+              <div style={styles.badge}>
+                <Award size={14} style={{ color: 'var(--accent)', marginRight: '6px' }} />
+                <span>GLOBAL & PROCESS INNOVATOR</span>
+              </div>
+              <h1 style={styles.heroTitle}>
+                철저한 <span style={styles.gradientText}>크로스 체킹</span>과<br />
+                <span style={styles.gradientText}>프로세스 표준화</span>로<br />
+                생산 효율을 높이는 조율사
+              </h1>
+              <p style={styles.heroSubtitle}>
+                영업지원, 물류 추적 및 건설사 현장 인턴 과정에서 검증된 꼼꼼한 모니터링 능력과 문제 해결력을 기반으로,<br />
+                제조업 생산성 극대화와 휴먼 에러 제로에 도전하는 신입 생산기술 엔지니어입니다.
+              </p>
+              <div style={styles.heroButtons}>
+                <a href="#experience" style={styles.btnPrimary}>
+                  성과 포트폴리오 보기 <ArrowRight size={18} style={{ marginLeft: '8px' }} />
+                </a>
+                <a href="#story" style={styles.btnSecondary}>
+                  회복탄력성과 성장 스토리
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* Core Strengths Section */}
+          <section id="strengths" style={styles.section}>
+            <div className="container">
+              <div style={styles.sectionHeader}>
+                <h2 style={styles.sectionTitle}>핵심 직무 역량</h2>
+                <p style={styles.sectionDesc}>비전공자의 관점에서 현장의 세심한 틈을 메우는 세 가지 강점입니다.</p>
+              </div>
+              <div style={styles.grid3}>
+                <div className="glass-panel" style={styles.card}>
+                  <div style={{ ...styles.iconWrapper, backgroundColor: 'rgba(2,132,199,0.1)' }}>
+                    <TrendingUp style={{ color: 'var(--primary)' }} size={28} />
+                  </div>
+                  <h3 style={styles.cardTitle}>Data-Driven Process</h3>
+                  <h4 style={styles.cardSub}>수치 및 데이터 기반 공정 설계</h4>
+                  <p style={styles.cardText}>
+                    2,000여 건의 하수관로 데이터를 한 달 소요 목표에서 단 2 주로 50% 단축 검토해 낸 정밀함으로, 현장 설비 데이터와 흐름을 빠르게 구조화합니다.
+                  </p>
+                </div>
+
+                <div className="glass-panel" style={styles.card}>
+                  <div style={{ ...styles.iconWrapper, backgroundColor: 'rgba(13,148,136,0.1)' }}>
+                    <ShieldAlert style={{ color: 'var(--accent)' }} size={28} />
+                  </div>
+                  <h3 style={styles.cardTitle}>Risk Zero Standard</h3>
+                  <h4 style={styles.cardSub}>에러 차단을 위한 표준화 가이드</h4>
+                  <p style={styles.cardText}>
+                    무역 서류 노출 사고의 위험 요소를 발굴하여 메일 가이드라인 주석 제도를 정립해 재발률 0%를 기록했듯, 생산 라인의 휴먼 에러 유발 요소를 완벽히 제거합니다.
+                  </p>
+                </div>
+
+                <div className="glass-panel" style={styles.card}>
+                  <div style={{ ...styles.iconWrapper, backgroundColor: 'rgba(2,132,199,0.08)' }}>
+                    <Users style={{ color: 'var(--primary)' }} size={28} />
+                  </div>
+                  <h3 style={styles.cardTitle}>Active Communicator</h3>
+                  <h4 style={styles.cardSub}>유관 부서와의 유연한 조율력</h4>
+                  <p style={styles.cardText}>
+                    군 으뜸병사 활동 당시 유관 근무 부서장들과의 원활한 업무 분담 협상을 통해 부대 참여율을 50%나 향상했듯, 생산·설비·품질의 복잡한 이해관계를 조율합니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Accomplishments Section */}
+          <section id="experience" style={{ ...styles.section, backgroundColor: '#e0f2fe' }}>
+            <div className="container">
+              <div style={styles.sectionHeader}>
+                <h2 style={styles.sectionTitle}>검증된 프로젝트 성과</h2>
+                <p style={styles.sectionDesc}>실무 현장에서 꼼꼼한 관리와 추진력으로 혁신을 만들어 낸 사례들입니다.</p>
+              </div>
+
+              {/* Project Filtering Tabs */}
+              <div style={styles.tabContainer}>
+                <button 
+                  onClick={() => setActiveTab('all')} 
+                  style={{ ...styles.tabButton, ...(activeTab === 'all' ? styles.tabButtonActive : {}) }}
+                >
+                  전체 보기
+                </button>
+                <button 
+                  onClick={() => setActiveTab('process')} 
+                  style={{ ...styles.tabButton, ...(activeTab === 'process' ? styles.tabButtonActive : {}) }}
+                >
+                  공정 최적화
+                </button>
+                <button 
+                  onClick={() => setActiveTab('standard')} 
+                  style={{ ...styles.tabButton, ...(activeTab === 'standard' ? styles.tabButtonActive : {}) }}
+                >
+                  프로세스 표준화 (리스크 예방)
+                </button>
+                <button 
+                  onClick={() => setActiveTab('coordination')} 
+                  style={{ ...styles.tabButton, ...(activeTab === 'coordination' ? styles.tabButtonActive : {}) }}
+                >
+                  소통 & 조율
+                </button>
+              </div>
+
+              {/* Project Cards List */}
+              <div style={styles.projectList}>
+                {filteredProjects.map((p) => (
+                  <div key={p.id} className="glass-panel" style={styles.projectCard}>
+                    <div style={styles.projectHeader}>
+                      <div>
+                        <span style={styles.projectPeriod}>{p.period}</span>
+                        <h3 style={styles.projectTitle}>{p.title}</h3>
+                        <p style={styles.projectRole}>{p.role}</p>
+                      </div>
+                      <div style={styles.highlightBadge}>
+                        <span>{p.highlight}</span>
+                      </div>
+                    </div>
+
+                    <div style={styles.projectBody}>
+                      <div style={styles.projectMain}>
+                        <h4 style={styles.projectSectionTitle}>상황 및 배경 (Situation)</h4>
+                        <p style={styles.projectText}>{p.desc}</p>
+
+                        <h4 style={styles.projectSectionTitle}>
+                          <CheckCircle size={16} style={{ color: 'var(--primary)', marginRight: '6px', display: 'inline-block', verticalAlign: 'middle' }} /> 해결 방안 (Action)
+                        </h4>
+                        <ul style={styles.bulletList}>
+                          {p.solution.map((sol, sIdx) => (
+                            <li key={sIdx} style={styles.bulletItem}>
+                              <CornerDownRight size={14} style={{ marginRight: '6px', color: 'var(--accent)', flexShrink: 0, marginTop: '4px' }} />
+                              <span>{sol}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <h4 style={styles.projectSectionTitle}>최종 결과 (Result)</h4>
+                        <p style={styles.projectText}>{p.result}</p>
+                      </div>
+
+                      <div style={styles.projectSidebar}>
+                        <h4 style={styles.sidebarTitle}>주요 지표 (KPI)</h4>
+                        {p.metrics.map((metric, mIdx) => (
+                          <div key={mIdx} style={styles.metricCard}>
+                            <span style={styles.metricLabel}>{metric.label}</span>
+                            <span style={styles.metricValue}>{metric.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Story & Recovery timeline Section */}
+          <section id="story" style={styles.section}>
+            <div className="container" style={{ maxWidth: '900px' }}>
+              <div style={styles.sectionHeader}>
+                <h2 style={styles.sectionTitle}>회복탄력성과 집요함의 스토리</h2>
+                <p style={styles.sectionDesc}>시련을 단단하게 성장의 자양분으로 삼고, 행동으로 극복해내는 방식의 라이프 레코드입니다.</p>
+              </div>
+
+              <div style={styles.timeline}>
+                {/* Timeline Item 1 */}
+                <div style={styles.timelineItem}>
+                  <div style={styles.timelineDot} />
+                  <div style={styles.timelineContent}>
+                    <span style={styles.timelineDate}>베트남 하노이에 뛰어들다</span>
+                    <h3 style={styles.timelineTitle}>실무 중심의 치열한 성장을 자처한 선택</h3>
+                    <p style={styles.timelineText}>
+                      커리어를 다소 늦게 시작한다는 생각이 들어, 신입에게도 의사결정 권한을 유연하게 보장하며 빠르게 업무 운영 능력을 배울 수 있는 글로벌 생산 거점인 베트남행을 선택했습니다. 현지 인력의 통솔과 프로세스를 능동적으로 조율하며 책임감의 속도를 높였습니다.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Timeline Item 2 */}
+                <div style={styles.timelineItem}>
+                  <div style={styles.timelineDot} />
+                  <div style={styles.timelineContent}>
+                    <span style={styles.timelineDate}>예기치 못한 삶의 멈춤</span>
+                    <h3 style={styles.timelineTitle}>가족의 간병, 그리고 단단해진 커리어 열망</h3>
+                    <p style={styles.timelineText}>
+                      귀국할 수밖에 없었던 갑작스러운 가족의 질병 앞에서는 가정을 돌보는 것이 첫 번째라 여겼고, 아픔 속에서 슬픔을 맞닥뜨렸습니다. 그러나 이 시간은 제게 "다시 나아가야 한다"는 간절한 열망을 품게 하였으며, 어떠한 거센 어려움에도 쉽게 꺾이지 않는 회복탄력성의 근육이 되었습니다.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Timeline Item 3 */}
+                <div style={styles.timelineItem}>
+                  <div style={styles.timelineDot} />
+                  <div style={styles.timelineContent}>
+                    <span style={styles.timelineDate}>생산기술의 철학이 된 단점 극복 루틴</span>
+                    <h3 style={styles.timelineTitle}>모호함을 제거하는 질문법과 꼼꼼한 체크리스트</h3>
+                    <p style={styles.timelineText}>
+                      선거관리위원회 근무 당시 모호한 가이드라인 하에 자의적인 판단으로 배치도를 작성해 공수가 두 배로 늘어나는 실수를 겪은 뒤, 업무 표준화의 중요성을 깨달았습니다. 이후 <b>"모호함이 생기면 즉각 질문하기"</b>와 <b>"업무 시작 전 10분간 체크리스트 작성"</b>을 루틴으로 수립하여 실수를 사전 예방하는 습관을 다졌습니다.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive FAQ / Core Philosophy Accordion */}
+              <div style={{ marginTop: '4rem' }}>
+                <h3 style={{ ...styles.cardTitle, textAlign: 'center', marginBottom: '2rem' }}>자주 하시는 질문 & 철학</h3>
+                
+                <div style={styles.faqList}>
+                  {[
+                    {
+                      q: "비공학 전공자인데 생산기술 엔지니어로서 잘해낼 수 있을까요?",
+                      a: "예, 충분히 공정의 허점을 발굴해낼 수 있습니다. 생산기술은 화려한 이론도 중요하지만 설비의 오작동, 작업자의 휴먼 에러, 그리고 부서 간 납기 갈등의 틈새를 찾아 '프로세스화'하는 것이 본질입니다. 이미 건설사 인턴과 물류 트래킹 직무에서 수천 건의 데이터 누락 차단 및 원가 절감을 증명한 정밀한 시선으로 현장에 밀착하겠습니다."
+                    },
+                    {
+                      q: "현지 협력사 및 현장 노동자와의 소통 역량은 어떠한가요?",
+                      a: "하노이 현지 법인에서 현지 직원들의 의사소통 미흡 원인을 역추적해 '템플릿 메일'로 실수를 0%로 만들었으며, 군 복무 시절 근무 조율 협상을 성공시킨 경험이 있습니다. 현장 근로자 한 분 한 분의 작업 애로사항을 경청하고 조율하여 하나의 팀으로 생산 라인을 움직일 자신이 있습니다."
+                    }
+                  ].map((faq, fIdx) => (
+                    <div key={fIdx} style={styles.faqCard} className="glass-panel">
+                      <button 
+                        style={styles.faqQuestion} 
+                        onClick={() => setOpenFaq(openFaq === fIdx ? null : fIdx)}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                          <HelpCircle size={18} style={{ color: 'var(--primary)', marginRight: '10px' }} />
+                          <span style={{ fontWeight: '600', textAlign: 'left' }}>{faq.q}</span>
+                        </div>
+                        <ChevronDown 
+                          size={18} 
+                          style={{ 
+                            transform: openFaq === fIdx ? 'rotate(180deg)' : 'rotate(0)', 
+                            transition: 'transform 0.3s ease' 
+                          }} 
+                        />
+                      </button>
+                      {openFaq === fIdx && (
+                        <div style={styles.faqAnswer}>
+                          <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>{faq.a}</p>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Career & Skills Section */}
+          <section id="career" style={{ ...styles.section, backgroundColor: '#f0fdf4' }}>
+            <div className="container">
+              <div style={styles.sectionHeader}>
+                <h2 style={styles.sectionTitle}>이력 및 교육 사항</h2>
+                <p style={styles.sectionDesc}>글로벌 무대 및 현장을 넘나들며 다져온 역량의 궤적입니다.</p>
+              </div>
+
+              <div style={styles.grid2}>
+                {/* Left: Work Experience */}
+                <div className="glass-panel" style={{ padding: '2rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1.5rem' }}>
+                    <Briefcase size={22} style={{ color: 'var(--primary)', marginRight: '10px' }} />
+                    <h3 style={{ fontSize: '1.25rem' }}>실무 경력</h3>
+                  </div>
+                  
+                  <div style={styles.timelineVertical}>
+                    <div style={styles.careerNode}>
+                      <div style={styles.careerHeader}>
+                        <h4>베트남 하노이 법인 포워딩사</h4>
+                        <span style={styles.careerDate}>CS & 물류 데이터 조율 담당</span>
+                      </div>
+                      <p style={styles.careerDesc}>
+                        Switch BL 정보 노출 보안 리스크 차단(재발률 0% 달성), 월별 손익 분석 보고서 작성 및 관세/부가세 절감 지표 관리 기여.
+                      </p>
+                    </div>
+
+                    <div style={styles.careerNode}>
+                      <div style={styles.careerHeader}>
+                        <h4>종합건설회사 상하수도본부</h4>
+                        <span style={styles.careerDate}>인턴사원 (체험형)</span>
+                      </div>
+                      <p style={styles.careerDesc}>
+                        태풍 대비 침수 방지 하수관로 대규모 검토 타당성 조사 참여. 2인 교차 크로스 체킹 설계를 통한 검토 리드타임 50% 절감(1개월 ➔ 2주).
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right: Skills & Certifications */}
+                <div className="glass-panel" style={{ padding: '2rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1.5rem' }}>
+                    <BookOpen size={22} style={{ color: 'var(--accent)', marginRight: '10px' }} />
+                    <h3 style={{ fontSize: '1.25rem' }}>보유 핵심 스킬</h3>
+                  </div>
+
+                  <div style={styles.skillList}>
+                    <div>
+                      <h4 style={styles.skillCategoryTitle}>공정 분석 & 관리</h4>
+                      <div style={styles.skillTags}>
+                        <span style={styles.tag}>프로세스 리스크 평가</span>
+                        <span style={styles.tag}>공정 표준 가이드 제정 (SOP)</span>
+                        <span style={styles.tag}>SCM 물류 트래킹</span>
+                        <span style={styles.tag}>데이터 무결성 검증</span>
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '1.5rem' }}>
+                      <h4 style={styles.skillCategoryTitle}>글로벌 & 소통 조율</h4>
+                      <div style={styles.skillTags}>
+                        <span style={styles.tag}>현지 법인 근로자 관리</span>
+                        <span style={styles.tag}>부서 간 충돌 협상 조율</span>
+                        <span style={styles.tag}>베트남 현지 실무 비즈니스</span>
+                      </div>
+                    </div>
+
+                    <div style={{ marginTop: '1.5rem' }}>
+                      <h4 style={styles.skillCategoryTitle}>업무 마인드셋</h4>
+                      <div style={styles.skillTags}>
+                        <span style={styles.tag}>회복탄력성 (Resilience)</span>
+                        <span style={styles.tag}>체크리스트 기반 표준화 루틴</span>
+                        <span style={styles.tag}>100% 누락 방지 교차 검증</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Contact Section */}
+          <section id="contact" style={styles.section}>
+            <div className="container" style={{ maxWidth: '800px' }}>
+              <div style={styles.sectionHeader}>
+                <h2 style={styles.sectionTitle}>함께 현장의 혁신을 이야기해요</h2>
+                <p style={styles.sectionDesc}>상세한 채용 문의 및 미팅 요청은 아래의 연락 방법을 통해 언제든 주시기 바랍니다.</p>
+              </div>
+
+              <div style={styles.grid2}>
+                {/* Quick Contact Info */}
+                <div style={styles.contactInfo}>
+                  <div style={styles.infoRow}>
+                    <div style={styles.infoIcon}><Mail size={18} /></div>
+                    <div>
+                      <span style={styles.infoLabel}>이메일 주소</span>
+                      <p style={styles.infoText}>vcxds@hamail.com</p>
+                    </div>
+                  </div>
+
+                  <div style={styles.infoRow}>
+                    <div style={styles.infoIcon}><Phone size={18} /></div>
+                    <div>
+                      <span style={styles.infoLabel}>연락처</span>
+                      <p style={styles.infoText}>010-XXXX-XXXX</p>
+                    </div>
+                  </div>
+
+                  <div style={styles.infoRow}>
+                    <div style={styles.infoIcon}><MapPin size={18} /></div>
+                    <div>
+                      <span style={styles.infoLabel}>활동 가능 지역</span>
+                      <p style={styles.infoText}>대한민국 전국 및 해외 글로벌 생산 법인</p>
+                    </div>
+                  </div>
+
+                  <div style={{ ...styles.glassPanel, padding: '1.5rem', marginTop: '2rem', borderLeft: '4px solid var(--accent)' }}>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: '1.6' }}>
+                      💡 <b>인사담당자님께 드리는 약속:</b><br />
+                      비전공자라는 시각은 선입견이 아닌, 현장에서 모든 당연한 프로세스를 의심해보고 <b>체크리스트와 크로스 체킹</b>으로 완성도 높은 안전 공정을 설계하는 가장 정밀한 눈표가 될 것을 확신합니다.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Contact Form */}
+                <div className="glass-panel" style={{ padding: '2rem' }}>
+                  <form onSubmit={handleContactSubmit}>
+                    <div style={styles.formGroup}>
+                      <label style={styles.label}>성함 / 기업명</label>
+                      <input 
+                        type="text" 
+                        placeholder="인사담당자님 성함을 알려주세요" 
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        style={styles.input} 
+                        required 
+                      />
+                    </div>
+                    <div style={styles.formGroup}>
+                      <label style={styles.label}>이메일 주소</label>
+                      <input 
+                        type="email" 
+                        placeholder="답변 받으실 이메일을 입력해주세요" 
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        style={styles.input} 
+                        required 
+                      />
+                    </div>
+                    <div style={styles.formGroup}>
+                      <label style={styles.label}>메시지 내용</label>
+                      <textarea 
+                        rows={4} 
+                        placeholder="채용 제안이나 하실 말씀을 남겨주시면 감사하겠습니다" 
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        style={styles.textarea} 
+                        required 
+                      />
+                    </div>
+                    <button type="submit" style={styles.submitBtn}>
+                      {submitted ? '전송 완료! 곧 회신드리겠습니다.' : '채용 제안하기'}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer style={styles.footer}>
+            <div className="container" style={styles.footerContainer}>
+              <p>© 2026 생산기술 엔지니어 포트폴리오. All rights reserved.</p>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>가족 간병의 역경을 딛고 다시 뛰는 커리어</span>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    // ==========================================
+    // 3. Style Sheets Object
+    // ==========================================
+    const styles = {
+      header: {
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+        background: 'rgba(240, 247, 255, 0.85)',
+        backdropFilter: 'blur(16px)',
+        borderBottom: '1px solid var(--border)'
+      },
+      headerContainer: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        height: '70px',
+        padding: '0 2rem'
+      },
+      logo: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px'
+      },
+      logoText: {
+        fontWeight: '700',
+        fontSize: '1.05rem',
+        letterSpacing: '-0.5px'
+      },
+      nav: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '1.5rem'
+      },
+      navLink: {
+        fontSize: '0.9rem',
+        fontWeight: '500',
+        color: 'var(--text-muted)',
+        transition: 'var(--transition)',
+        cursor: 'pointer'
+      },
+      navButton: {
+        fontSize: '0.85rem',
+        fontWeight: '600',
+        color: '#fff',
+        background: 'var(--primary)',
+        border: 'none',
+        padding: '0.5rem 1rem',
+        borderRadius: '30px',
+        boxShadow: '0 4px 12px var(--primary-glow)',
+        transition: 'var(--transition)'
+      },
+      heroSection: {
+        padding: '8rem 0 6rem 0',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        textAlign: 'center',
+        position: 'relative'
+      },
+      heroContent: {
+        maxWidth: '900px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center'
+      },
+      badge: {
+        display: 'flex',
+        alignItems: 'center',
+        background: 'rgba(13, 148, 136, 0.1)',
+        border: '1px solid var(--accent)',
+        padding: '6px 12px',
+        borderRadius: '30px',
+        fontSize: '0.8rem',
+        fontWeight: '600',
+        letterSpacing: '1px',
+        color: 'var(--accent)',
+        marginBottom: '2rem'
+      },
+      heroTitle: {
+        fontSize: '3.5rem',
+        fontWeight: '800',
+        lineHeight: '1.15',
+        letterSpacing: '-1.5px',
+        marginBottom: '1.5rem',
+        color: 'var(--text-main)'
+      },
+      gradientText: {
+        background: 'linear-gradient(135deg, #0284c7 0%, #0d9488 100%)',
+        WebkitBackgroundClip: 'text',
+        WebkitTextFillColor: 'transparent'
+      },
+      heroSubtitle: {
+        fontSize: '1.15rem',
+        lineHeight: '1.7',
+        color: 'var(--text-muted)',
+        marginBottom: '3rem',
+        maxWidth: '750px'
+      },
+      heroButtons: {
+        display: 'flex',
+        gap: '1rem'
+      },
+      btnPrimary: {
+        display: 'flex',
+        alignItems: 'center',
+        background: 'var(--primary)',
+        color: '#fff',
+        padding: '0.85rem 1.75rem',
+        borderRadius: '8px',
+        fontWeight: '600',
+        fontSize: '0.95rem',
+        boxShadow: '0 4px 14px var(--primary-glow)',
+        transition: 'var(--transition)'
+      },
+      btnSecondary: {
+        display: 'flex',
+        alignItems: 'center',
+        background: 'rgba(255,255,255,0.6)',
+        color: 'var(--text-main)',
+        border: '1px solid var(--border)',
+        padding: '0.85rem 1.75rem',
+        borderRadius: '8px',
+        fontWeight: '600',
+        fontSize: '0.95rem',
+        transition: 'var(--transition)'
+      },
+      section: {
+        padding: '6rem 0'
+      },
+      sectionHeader: {
+        textAlign: 'center',
+        marginBottom: '4rem'
+      },
+      sectionTitle: {
+        fontSize: '2.25rem',
+        fontWeight: '800',
+        marginBottom: '1rem',
+        letterSpacing: '-0.5px'
+      },
+      sectionDesc: {
+        color: 'var(--text-muted)',
+        fontSize: '1rem'
+      },
+      grid3: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: '2rem'
+      },
+      grid2: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: '2rem'
+      },
+      card: {
+        padding: '2.5rem 2rem',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start'
+      },
+      iconWrapper: {
+        width: '56px',
+        height: '56px',
+        borderRadius: '12px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: '1.5rem'
+      },
+      cardTitle: {
+        fontSize: '1.35rem',
+        fontWeight: '700',
+        marginBottom: '0.5rem'
+      },
+      cardSub: {
+        fontSize: '0.9rem',
+        color: 'var(--primary)',
+        fontWeight: '600',
+        marginBottom: '1rem'
+      },
+      cardText: {
+        color: 'var(--text-muted)',
+        fontSize: '0.9rem',
+        lineHeight: '1.6'
+      },
+      tabContainer: {
+        display: 'flex',
+        justifyContent: 'center',
+        gap: '0.75rem',
+        marginBottom: '3rem'
+      },
+      tabButton: {
+        background: 'rgba(255,255,255,0.7)',
+        border: '1px solid var(--border)',
+        color: 'var(--text-muted)',
+        padding: '0.6rem 1.2rem',
+        borderRadius: '30px',
+        cursor: 'pointer',
+        fontSize: '0.85rem',
+        fontWeight: '600',
+        transition: 'var(--transition)'
+      },
+      tabButtonActive: {
+        background: 'var(--primary)',
+        color: '#fff',
+        borderColor: 'var(--primary)',
+        boxShadow: '0 4px 12px var(--primary-glow)'
+      },
+      projectList: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '2.5rem'
+      },
+      projectCard: {
+        padding: '3rem',
+        background: 'rgba(255, 255, 255, 0.75)'
+      },
+      projectHeader: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        borderBottom: '1px solid var(--border)',
+        paddingBottom: '1.5rem',
+        marginBottom: '2rem'
+      },
+      projectPeriod: {
+        fontSize: '0.85rem',
+        color: 'var(--text-muted)',
+        fontWeight: '500'
+      },
+      projectTitle: {
+        fontSize: '1.65rem',
+        fontWeight: '800',
+        marginTop: '0.25rem',
+        color: 'var(--text-main)'
+      },
+      projectRole: {
+        fontSize: '0.95rem',
+        color: 'var(--primary)',
+        fontWeight: '600',
+        marginTop: '0.25rem'
+      },
+      highlightBadge: {
+        background: 'rgba(13, 148, 136, 0.1)',
+        border: '1px solid var(--accent)',
+        color: 'var(--accent)',
+        padding: '6px 12px',
+        borderRadius: '4px',
+        fontSize: '0.85rem',
+        fontWeight: '700'
+      },
+      projectBody: {
+        display: 'grid',
+        gridTemplateColumns: '3fr 1fr',
+        gap: '3rem'
+      },
+      projectMain: {
+        display: 'flex',
+        flexDirection: 'column'
+      },
+      projectSectionTitle: {
+        fontSize: '1.05rem',
+        fontWeight: '700',
+        color: 'var(--text-main)',
+        marginBottom: '0.75rem',
+        marginTop: '1.5rem'
+      },
+      projectText: {
+        fontSize: '0.92rem',
+        color: 'var(--text-muted)',
+        lineHeight: '1.65',
+        marginBottom: '1rem'
+      },
+      bulletList: {
+        listStyle: 'none',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.5rem',
+        marginBottom: '1rem'
+      },
+      bulletItem: {
+        display: 'flex',
+        alignItems: 'flex-start',
+        fontSize: '0.92rem',
+        color: 'var(--text-muted)',
+        lineHeight: '1.5'
+      },
+      projectSidebar: {
+        background: 'rgba(255,255,255,0.5)',
+        border: '1px solid var(--border)',
+        borderRadius: '12px',
+        padding: '1.5rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.25rem',
+        alignSelf: 'flex-start'
+      },
+      sidebarTitle: {
+        fontSize: '0.95rem',
+        fontWeight: '700',
+        letterSpacing: '0.5px',
+        borderBottom: '1px solid var(--border)',
+        paddingBottom: '0.5rem',
+        color: 'var(--text-main)'
+      },
+      metricCard: {
+        display: 'flex',
+        flexDirection: 'column'
+      },
+      metricLabel: {
+        fontSize: '0.8rem',
+        color: 'var(--text-muted)'
+      },
+      metricValue: {
+        fontSize: '1.35rem',
+        fontWeight: '800',
+        color: 'var(--primary)'
+      },
+      timeline: {
+        position: 'relative',
+        paddingLeft: '2rem',
+        borderLeft: '2px solid var(--border)'
+      },
+      timelineItem: {
+        position: 'relative',
+        marginBottom: '3rem'
+      },
+      timelineDot: {
+        position: 'absolute',
+        left: '-2.4rem',
+        top: '0.25rem',
+        width: '12px',
+        height: '12px',
+        borderRadius: '50%',
+        backgroundColor: 'var(--primary)',
+        border: '4px solid var(--bg-dark)'
+      },
+      timelineContent: {
+        background: 'rgba(255, 255, 255, 0.7)',
+        border: '1px solid var(--border)',
+        padding: '2rem',
+        borderRadius: '12px'
+      },
+      timelineDate: {
+        fontSize: '0.8rem',
+        color: 'var(--primary)',
+        fontWeight: '700',
+        textTransform: 'uppercase',
+        letterSpacing: '0.5px'
+      },
+      timelineTitle: {
+        fontSize: '1.25rem',
+        fontWeight: '700',
+        marginTop: '0.5rem',
+        marginBottom: '0.75rem'
+      },
+      timelineText: {
+        fontSize: '0.92rem',
+        color: 'var(--text-muted)',
+        lineHeight: '1.65'
+      },
+      faqList: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1rem'
+      },
+      faqCard: {
+        overflow: 'hidden',
+        transition: 'var(--transition)'
+      },
+      faqQuestion: {
+        width: '100%',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: '1.25rem 1.5rem',
+        background: 'transparent',
+        border: 'none',
+        color: 'var(--text-main)',
+        cursor: 'pointer',
+        outline: 'none'
+      },
+      faqAnswer: {
+        padding: '0 1.5rem 1.25rem 1.5rem',
+        borderTop: '1px solid var(--border)',
+        paddingTop: '1rem'
+      },
+      timelineVertical: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '2rem'
+      },
+      careerNode: {
+        borderLeft: '3px solid var(--primary)',
+        paddingLeft: '1.25rem'
+      },
+      careerHeader: {
+        display: 'flex',
+        flexDirection: 'column',
+        marginBottom: '0.5rem'
+      },
+      careerDate: {
+        fontSize: '0.8rem',
+        color: 'var(--text-muted)',
+        marginTop: '0.15rem'
+      },
+      careerDesc: {
+        fontSize: '0.88rem',
+        color: 'var(--text-muted)',
+        lineHeight: '1.5'
+      },
+      skillList: {
+        display: 'flex',
+        flexDirection: 'column'
+      },
+      skillCategoryTitle: {
+        fontSize: '0.95rem',
+        fontWeight: '700',
+        color: 'var(--text-main)',
+        marginBottom: '0.75rem'
+      },
+      skillTags: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '0.5rem'
+      },
+      tag: {
+        background: 'rgba(255, 255, 255, 0.6)',
+        border: '1px solid var(--border)',
+        padding: '4px 10px',
+        borderRadius: '4px',
+        fontSize: '0.8rem',
+        color: 'var(--text-muted)'
+      },
+      contactInfo: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.5rem'
+      },
+      infoRow: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '1rem'
+      },
+      infoIcon: {
+        width: '40px',
+        height: '40px',
+        borderRadius: '8px',
+        background: 'rgba(2, 132, 199, 0.1)',
+        color: 'var(--primary)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0
+      },
+      infoLabel: {
+        fontSize: '0.8rem',
+        color: 'var(--text-muted)'
+      },
+      infoText: {
+        fontSize: '0.95rem',
+        fontWeight: '600'
+      },
+      formGroup: {
+        marginBottom: '1.25rem'
+      },
+      label: {
+        display: 'block',
+        fontSize: '0.85rem',
+        color: 'var(--text-muted)',
+        marginBottom: '0.5rem',
+        fontWeight: '500'
+      },
+      input: {
+        width: '100%',
+        padding: '0.75rem 1rem',
+        background: 'rgba(255,255,255,0.7)',
+        border: '1px solid var(--border)',
+        borderRadius: '8px',
+        color: 'var(--text-main)',
+        outline: 'none',
+        transition: 'var(--transition)',
+        fontFamily: 'var(--font-primary)'
+      },
+      textarea: {
+        width: '100%',
+        padding: '0.75rem 1rem',
+        background: 'rgba(255,255,255,0.7)',
+        border: '1px solid var(--border)',
+        borderRadius: '8px',
+        color: 'var(--text-main)',
+        outline: 'none',
+        transition: 'var(--transition)',
+        fontFamily: 'var(--font-primary)',
+        resize: 'none'
+      },
+      submitBtn: {
+        width: '100%',
+        padding: '0.85rem',
+        background: 'var(--primary)',
+        color: '#fff',
+        border: 'none',
+        borderRadius: '8px',
+        fontWeight: '700',
+        cursor: 'pointer',
+        transition: 'var(--transition)',
+        boxShadow: '0 4px 12px var(--primary-glow)'
+      },
+      footer: {
+        marginTop: 'auto',
+        background: '#e0f2fe',
+        padding: '2rem 0',
+        borderTop: '1px solid var(--border)'
+      },
+      footerContainer: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '1rem',
+        fontSize: '0.85rem',
+        color: 'var(--text-muted)'
+      }
+    };
+
+    // ==========================================
+    // 4. Render App
+    // ==========================================
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
